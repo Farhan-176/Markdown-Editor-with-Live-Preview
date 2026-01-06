@@ -1,0 +1,29 @@
+/* Help grid layout for template categories */
+.help-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.help-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.help-card h4 {
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+    color: var(--primary-color);
+}
+
+.help-card ul {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.help-card ul li {
+    margin-bottom: 0.25rem;
+}

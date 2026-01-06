@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Real-time Markdown Editor with live HTML preview, auto-save, and export features">
+    <title>Live Markdown Editor - Real-time Preview</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- External Libraries -->
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+
+    <!-- DOMPurify for XSS protection -->
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js"></script>
+
+    <!-- Highlight.js for syntax highlighting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-dark.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/highlight.min.js"></script>
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="help-grid.css">
+
+    <!-- Templates Library -->
+    <script src="templates.js"></script>
+
+    <!-- Help Content -->
+    <script src="help-content.js"></script>
+
+</head>
+
+<body>
+    <!-- Main Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"
+                            fill="currentColor" />
+                    </svg>
+                    <h1>Markdown Editor</h1>
+                </div>
+
+                <div class="header-actions">
+                    <button id="headerActionsToggle" class="icon-btn action-toggle" aria-label="Toggle actions"
+                        title="Actions">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" />
+                        </svg>
+                    </button>
+                    <div class="header-actions-list">
+                        <button id="helpBtn" class="icon-btn" aria-label="Help & Guide" title="Help & User Guide">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
+                                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" />
+                                <circle cx="12" cy="17" r="0.5" fill="currentColor" stroke="currentColor"
+                                    stroke-width="1" />
+                            </svg>
+                        </button>
+                        <div class="template-dropdown">
+                            <button id="templatesBtn" class="action-btn secondary">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h7v7h-7v-7z"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                </svg>
+                                Templates
+                            </button>
+                        </div>
+
+
+
+
+                        <button id="themeToggle" class="icon-btn" aria-label="Toggle theme">
+                            <svg class="theme-icon sun" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" />
+                                <path
+                                    d="M12 1v6m0 6v6m11-11h-6m-6 0H1m17.66-5.66l-4.24 4.24m-4.24 4.24l-4.24 4.24m12.72 0l-4.24-4.24m-4.24-4.24L3.34 3.34"
+                                    stroke="currentColor" stroke-width="2" />
+                            </svg>
+                            <svg class="theme-icon moon" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor"
+                                    stroke-width="2" />
+                            </svg>
+                        </button>
+
+                        <button id="downloadMd" class="action-btn primary">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-5l5 5 5-5m-5 5V3"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </svg>
+                            Download .md
+                        </button>
+
+                        <button id="copyHtml" class="icon-btn" aria-label="Copy HTML to clipboard" title="Copy HTML">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor"
+                                    stroke-width="2" />
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor"
+                                    stroke-width="2" />
+                            </svg>
+                        </button>
+
+                        <button id="exportHtml" class="action-btn secondary">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                                <path d="M14 2v6h6M16 13H8m8 4H8m2-8H8" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            Export HTML
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Bar -->
+            <div class="status-bar">
+                <div class="status-item">
+                    <span class="status-label">W:</span>
+                    <span id="wordCount" class="status-value">0</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">C:</span>
+                    <span id="charCount" class="status-value">0</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">L:</span>
+                    <span id="lineCount" class="status-value">0</span>
+                </div>
+                <div class="status-item save-status">
+                    <div class="save-indicator" id="saveIndicator">
+                        <svg class="save-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"
+                                stroke="currentColor" stroke-width="2" />
+                            <polyline points="17 21 17 13 7 13 7 21" stroke="currentColor" stroke-width="2" />
+                            <polyline points="7 3 7 8 15 8" stroke="currentColor" stroke-width="2" />
+                        </svg>
+                        <span id="saveStatus">Saved</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Editor Container -->
+        <main class="editor-container">
+            <!-- Markdown Editor Pane -->
+            <div class="editor-pane">
+                <div class="pane-header">
+                    <h2>Markdown</h2>
+                    <button id="clearEditor" class="clear-btn" aria-label="Clear editor">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        Clear
+                    </button>
+                </div>
+                <textarea id="markdownEditor" class="markdown-input" placeholder="Start typing your Markdown here..."
+                    spellcheck="true" autocomplete="off"></textarea>
+            </div>
+
+            <!-- Resizable Divider -->
+            <div class="divider" id="divider"></div>
+
+            <!-- HTML Preview Pane -->
+            <div class="preview-pane">
+                <div class="pane-header">
+                    <h2>Preview</h2>
+                    <div class="preview-actions">
+                        <button id="togglePreview" class="toggle-btn" aria-label="Toggle preview mode">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor"
+                                    stroke-width="2" />
+                                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="htmlPreview" class="html-preview"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile FAB and Actions -->
+    <button id="fabDownload" class="mobile-fab" aria-label="Download markdown">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-5l5 5 5-5m-5 5V3" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </button>
+
+    <button id="mobileActionsToggle" class="mobile-actions-toggle" aria-label="More actions">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+    </button>
+
+    <div id="mobileActionsSheet" class="mobile-actions-sheet" aria-hidden="true">
+        <div class="mobile-actions-overlay" id="mobileActionsOverlay"></div>
+        <div class="mobile-actions-panel">
+            <div class="mobile-actions-header">
+                <span>Quick Actions</span>
+                <button id="mobileActionsClose" class="icon-btn" aria-label="Close actions">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+            <div class="mobile-actions-grid">
+                <button id="mobileActionTemplates" class="action-btn secondary">Templates</button>
+                <button id="mobileActionExport" class="action-btn secondary">Export HTML</button>
+                <button id="mobileActionCopy" class="action-btn secondary">Copy HTML</button>
+                <button id="mobileActionTheme" class="action-btn secondary">Toggle Theme</button>
+                <button id="mobileActionHelp" class="action-btn secondary">Help</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Template Menu (Moved to Body for Stacking Context) -->
+    <div id="templateMenu" class="template-menu hidden">
+        <div class="template-menu-header">
+            <h3>Insert Template</h3>
+            <button id="closeTemplates" class="close-btn" aria-label="Close templates">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </button>
+        </div>
+        <div class="template-list">
+            <div class="template-category">
+                <div class="category-label">Business</div>
+                <button class="template-item" data-template="meeting-notes">
+                    <div class="template-icon">📋</div>
+                    <div class="template-info">
+                        <div class="template-name">Meeting Notes</div>
+                        <div class="template-desc">Professional meeting documentation</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="project-brief">
+                    <div class="template-icon">🎯</div>
+                    <div class="template-info">
+                        <div class="template-name">Project Brief</div>
+                        <div class="template-desc">Comprehensive project overview</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="sprint-planning">
+                    <div class="template-icon">🏃</div>
+                    <div class="template-info">
+                        <div class="template-name">Sprint Planning</div>
+                        <div class="template-desc">Agile sprint planning template</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Reports & Updates</div>
+                <button class="template-item" data-template="status-report">
+                    <div class="template-icon">📊</div>
+                    <div class="template-info">
+                        <div class="template-name">Status Report</div>
+                        <div class="template-desc">Weekly/monthly project status update</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="one-on-one">
+                    <div class="template-icon">👥</div>
+                    <div class="template-info">
+                        <div class="template-name">1-on-1 Meeting</div>
+                        <div class="template-desc">Manager-employee discussion template</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="retrospective">
+                    <div class="template-icon">🔄</div>
+                    <div class="template-info">
+                        <div class="template-name">Retrospective</div>
+                        <div class="template-desc">Team retrospective and lessons learned</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Business Documents</div>
+                <button class="template-item" data-template="proposal">
+                    <div class="template-icon">💼</div>
+                    <div class="template-info">
+                        <div class="template-name">Business Proposal</div>
+                        <div class="template-desc">Professional project proposal</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="decision-doc">
+                    <div class="template-icon">⚖️</div>
+                    <div class="template-info">
+                        <div class="template-name">Decision Document</div>
+                        <div class="template-desc">Document important business decisions</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="performance-review">
+                    <div class="template-icon">⭐</div>
+                    <div class="template-info">
+                        <div class="template-name">Performance Review</div>
+                        <div class="template-desc">Employee performance evaluation</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Planning & Strategy</div>
+                <button class="template-item" data-template="prd">
+                    <div class="template-icon">📋</div>
+                    <div class="template-info">
+                        <div class="template-name">Product Requirements</div>
+                        <div class="template-desc">PRD for new features or products</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="swot">
+                    <div class="template-icon">🎯</div>
+                    <div class="template-info">
+                        <div class="template-name">SWOT Analysis</div>
+                        <div class="template-desc">Strengths, weaknesses, opportunities, threats
+                        </div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="qbr">
+                    <div class="template-icon">📈</div>
+                    <div class="template-info">
+                        <div class="template-name">Quarterly Review (QBR)</div>
+                        <div class="template-desc">Business quarterly review presentation</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="roadmap">
+                    <div class="template-icon">🗺️</div>
+                    <div class="template-info">
+                        <div class="template-name">Product Roadmap</div>
+                        <div class="template-desc">Strategic product planning timeline</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">HR & People</div>
+                <button class="template-item" data-template="job-description">
+                    <div class="template-icon">💼</div>
+                    <div class="template-info">
+                        <div class="template-name">Job Description</div>
+                        <div class="template-desc">Professional job posting template</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="onboarding">
+                    <div class="template-icon">🎓</div>
+                    <div class="template-info">
+                        <div class="template-name">Onboarding Plan</div>
+                        <div class="template-desc">New employee onboarding checklist</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="interview">
+                    <div class="template-icon">🤝</div>
+                    <div class="template-info">
+                        <div class="template-name">Interview Guide</div>
+                        <div class="template-desc">Structured interview questions</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Operations</div>
+                <button class="template-item" data-template="incident">
+                    <div class="template-icon">🚨</div>
+                    <div class="template-info">
+                        <div class="template-name">Incident Report</div>
+                        <div class="template-desc">Document and track incidents</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="risk-assessment">
+                    <div class="template-icon">⚠️</div>
+                    <div class="template-info">
+                        <div class="template-name">Risk Assessment</div>
+                        <div class="template-desc">Identify and evaluate risks</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="change-request">
+                    <div class="template-icon">🔄</div>
+                    <div class="template-info">
+                        <div class="template-name">Change Request</div>
+                        <div class="template-desc">Request for project/process changes</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="sop">
+                    <div class="template-icon">📖</div>
+                    <div class="template-info">
+                        <div class="template-name">Standard Procedure</div>
+                        <div class="template-desc">Document standard operating procedures</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Marketing & Sales</div>
+                <button class="template-item" data-template="campaign">
+                    <div class="template-icon">📢</div>
+                    <div class="template-info">
+                        <div class="template-name">Campaign Plan</div>
+                        <div class="template-desc">Marketing campaign strategy</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="case-study">
+                    <div class="template-icon">📊</div>
+                    <div class="template-info">
+                        <div class="template-name">Case Study</div>
+                        <div class="template-desc">Customer success story template</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="competitive">
+                    <div class="template-icon">🔍</div>
+                    <div class="template-info">
+                        <div class="template-name">Competitive Analysis</div>
+                        <div class="template-desc">Analyze competitors and market</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Content</div>
+                <button class="template-item" data-template="blog-post">
+                    <div class="template-icon">✍️</div>
+                    <div class="template-info">
+                        <div class="template-name">Blog Post</div>
+                        <div class="template-desc">Structured blog article template</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="release-notes">
+                    <div class="template-icon">🚀</div>
+                    <div class="template-info">
+                        <div class="template-name">Release Notes</div>
+                        <div class="template-desc">Product release documentation</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="press-release">
+                    <div class="template-icon">📰</div>
+                    <div class="template-info">
+                        <div class="template-name">Press Release</div>
+                        <div class="template-desc">Official company announcement</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="newsletter">
+                    <div class="template-icon">📧</div>
+                    <div class="template-info">
+                        <div class="template-name">Newsletter</div>
+                        <div class="template-desc">Company or product newsletter</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Events & Training</div>
+                <button class="template-item" data-template="event">
+                    <div class="template-icon">🎉</div>
+                    <div class="template-info">
+                        <div class="template-name">Event Plan</div>
+                        <div class="template-desc">Event planning and coordination</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="training">
+                    <div class="template-icon">📚</div>
+                    <div class="template-info">
+                        <div class="template-name">Training Material</div>
+                        <div class="template-desc">Educational content and curriculum</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="workshop">
+                    <div class="template-icon">🛠️</div>
+                    <div class="template-info">
+                        <div class="template-name">Workshop Agenda</div>
+                        <div class="template-desc">Interactive workshop planning</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Business Operations</div>
+                <button class="template-item" data-template="invoice">
+                    <div class="template-icon">💰</div>
+                    <div class="template-info">
+                        <div class="template-name">Invoice</div>
+                        <div class="template-desc">Professional billing invoice</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="budget">
+                    <div class="template-icon">💵</div>
+                    <div class="template-info">
+                        <div class="template-name">Budget Plan</div>
+                        <div class="template-desc">Financial planning and tracking</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="timesheet">
+                    <div class="template-icon">⏰</div>
+                    <div class="template-info">
+                        <div class="template-name">Timesheet</div>
+                        <div class="template-desc">Weekly time tracking log</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="agenda">
+                    <div class="template-icon">📅</div>
+                    <div class="template-info">
+                        <div class="template-name">Meeting Agenda</div>
+                        <div class="template-desc">Structured meeting agenda</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="memo">
+                    <div class="template-icon">📝</div>
+                    <div class="template-info">
+                        <div class="template-name">Business Memo</div>
+                        <div class="template-desc">Formal internal communication</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Professional Documents</div>
+                <button class="template-item" data-template="cover-letter">
+                    <div class="template-icon">📧</div>
+                    <div class="template-info">
+                        <div class="template-name">Cover Letter</div>
+                        <div class="template-desc">Job application cover letter</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="contract">
+                    <div class="template-icon">📜</div>
+                    <div class="template-info">
+                        <div class="template-name">Service Agreement</div>
+                        <div class="template-desc">Professional service contract</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Template Menu (Moved to Body for Stacking Context) -->
+    <div id="templateMenu" class="template-menu hidden">
+        <div class="template-menu-header">
+            <h3>Insert Template</h3>
+            <button id="closeTemplates" class="close-btn" aria-label="Close templates">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </button>
+        </div>
+        <div class="template-list">
+            <div class="template-category">
+                <div class="category-label">Business</div>
+                <button class="template-item" data-template="meeting-notes">
+                    <div class="template-icon">📋</div>
+                    <div class="template-info">
+                        <div class="template-name">Meeting Notes</div>
+                        <div class="template-desc">Professional meeting documentation</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="project-brief">
+                    <div class="template-icon">🎯</div>
+                    <div class="template-info">
+                        <div class="template-name">Project Brief</div>
+                        <div class="template-desc">Comprehensive project overview</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="sprint-planning">
+                    <div class="template-icon">🏃</div>
+                    <div class="template-info">
+                        <div class="template-name">Sprint Planning</div>
+                        <div class="template-desc">Agile sprint planning template</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Reports & Updates</div>
+                <button class="template-item" data-template="status-report">
+                    <div class="template-icon">📊</div>
+                    <div class="template-info">
+                        <div class="template-name">Status Report</div>
+                        <div class="template-desc">Weekly/monthly project status update</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="one-on-one">
+                    <div class="template-icon">👥</div>
+                    <div class="template-info">
+                        <div class="template-name">1-on-1 Meeting</div>
+                        <div class="template-desc">Manager-employee discussion template</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="retrospective">
+                    <div class="template-icon">🔄</div>
+                    <div class="template-info">
+                        <div class="template-name">Retrospective</div>
+                        <div class="template-desc">Team retrospective and lessons learned</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Business Documents</div>
+                <button class="template-item" data-template="proposal">
+                    <div class="template-icon">💼</div>
+                    <div class="template-info">
+                        <div class="template-name">Business Proposal</div>
+                        <div class="template-desc">Professional project proposal</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="decision-doc">
+                    <div class="template-icon">⚖️</div>
+                    <div class="template-info">
+                        <div class="template-name">Decision Document</div>
+                        <div class="template-desc">Document important business decisions</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="performance-review">
+                    <div class="template-icon">⭐</div>
+                    <div class="template-info">
+                        <div class="template-name">Performance Review</div>
+                        <div class="template-desc">Employee performance evaluation</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Planning & Strategy</div>
+                <button class="template-item" data-template="prd">
+                    <div class="template-icon">📋</div>
+                    <div class="template-info">
+                        <div class="template-name">Product Requirements</div>
+                        <div class="template-desc">PRD for new features or products</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="swot">
+                    <div class="template-icon">🎯</div>
+                    <div class="template-info">
+                        <div class="template-name">SWOT Analysis</div>
+                        <div class="template-desc">Strengths, weaknesses, opportunities, threats
+                        </div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="qbr">
+                    <div class="template-icon">📈</div>
+                    <div class="template-info">
+                        <div class="template-name">Quarterly Review (QBR)</div>
+                        <div class="template-desc">Business quarterly review presentation</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="roadmap">
+                    <div class="template-icon">🗺️</div>
+                    <div class="template-info">
+                        <div class="template-name">Product Roadmap</div>
+                        <div class="template-desc">Strategic product planning timeline</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">HR & People</div>
+                <button class="template-item" data-template="job-description">
+                    <div class="template-icon">💼</div>
+                    <div class="template-info">
+                        <div class="template-name">Job Description</div>
+                        <div class="template-desc">Professional job posting template</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="onboarding">
+                    <div class="template-icon">🎓</div>
+                    <div class="template-info">
+                        <div class="template-name">Onboarding Plan</div>
+                        <div class="template-desc">New employee onboarding checklist</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="interview">
+                    <div class="template-icon">🤝</div>
+                    <div class="template-info">
+                        <div class="template-name">Interview Guide</div>
+                        <div class="template-desc">Structured interview questions</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Operations</div>
+                <button class="template-item" data-template="incident">
+                    <div class="template-icon">🚨</div>
+                    <div class="template-info">
+                        <div class="template-name">Incident Report</div>
+                        <div class="template-desc">Document and track incidents</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="risk-assessment">
+                    <div class="template-icon">⚠️</div>
+                    <div class="template-info">
+                        <div class="template-name">Risk Assessment</div>
+                        <div class="template-desc">Identify and evaluate risks</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="change-request">
+                    <div class="template-icon">🔄</div>
+                    <div class="template-info">
+                        <div class="template-name">Change Request</div>
+                        <div class="template-desc">Request for project/process changes</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="sop">
+                    <div class="template-icon">📖</div>
+                    <div class="template-info">
+                        <div class="template-name">Standard Procedure</div>
+                        <div class="template-desc">Document standard operating procedures</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Marketing & Sales</div>
+                <button class="template-item" data-template="campaign">
+                    <div class="template-icon">📢</div>
+                    <div class="template-info">
+                        <div class="template-name">Campaign Plan</div>
+                        <div class="template-desc">Marketing campaign strategy</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="case-study">
+                    <div class="template-icon">📊</div>
+                    <div class="template-info">
+                        <div class="template-name">Case Study</div>
+                        <div class="template-desc">Customer success story template</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="competitive">
+                    <div class="template-icon">🔍</div>
+                    <div class="template-info">
+                        <div class="template-name">Competitive Analysis</div>
+                        <div class="template-desc">Analyze competitors and market</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Content</div>
+                <button class="template-item" data-template="blog-post">
+                    <div class="template-icon">✍️</div>
+                    <div class="template-info">
+                        <div class="template-name">Blog Post</div>
+                        <div class="template-desc">Structured blog article template</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="release-notes">
+                    <div class="template-icon">🚀</div>
+                    <div class="template-info">
+                        <div class="template-name">Release Notes</div>
+                        <div class="template-desc">Product release documentation</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="press-release">
+                    <div class="template-icon">📰</div>
+                    <div class="template-info">
+                        <div class="template-name">Press Release</div>
+                        <div class="template-desc">Official company announcement</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="newsletter">
+                    <div class="template-icon">📧</div>
+                    <div class="template-info">
+                        <div class="template-name">Newsletter</div>
+                        <div class="template-desc">Company or product newsletter</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Events & Training</div>
+                <button class="template-item" data-template="event">
+                    <div class="template-icon">🎉</div>
+                    <div class="template-info">
+                        <div class="template-name">Event Plan</div>
+                        <div class="template-desc">Event planning and coordination</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="training">
+                    <div class="template-icon">📚</div>
+                    <div class="template-info">
+                        <div class="template-name">Training Material</div>
+                        <div class="template-desc">Educational content and curriculum</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="workshop">
+                    <div class="template-icon">🛠️</div>
+                    <div class="template-info">
+                        <div class="template-name">Workshop Agenda</div>
+                        <div class="template-desc">Interactive workshop planning</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Business Operations</div>
+                <button class="template-item" data-template="invoice">
+                    <div class="template-icon">💰</div>
+                    <div class="template-info">
+                        <div class="template-name">Invoice</div>
+                        <div class="template-desc">Professional billing invoice</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="budget">
+                    <div class="template-icon">💵</div>
+                    <div class="template-info">
+                        <div class="template-name">Budget Plan</div>
+                        <div class="template-desc">Financial planning and tracking</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="timesheet">
+                    <div class="template-icon">⏰</div>
+                    <div class="template-info">
+                        <div class="template-name">Timesheet</div>
+                        <div class="template-desc">Weekly time tracking log</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="agenda">
+                    <div class="template-icon">📅</div>
+                    <div class="template-info">
+                        <div class="template-name">Meeting Agenda</div>
+                        <div class="template-desc">Structured meeting agenda</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="memo">
+                    <div class="template-icon">📝</div>
+                    <div class="template-info">
+                        <div class="template-name">Business Memo</div>
+                        <div class="template-desc">Formal internal communication</div>
+                    </div>
+                </button>
+            </div>
+            <div class="template-category">
+                <div class="category-label">Professional Documents</div>
+                <button class="template-item" data-template="cover-letter">
+                    <div class="template-icon">📧</div>
+                    <div class="template-info">
+                        <div class="template-name">Cover Letter</div>
+                        <div class="template-desc">Job application cover letter</div>
+                    </div>
+                </button>
+                <button class="template-item" data-template="contract">
+                    <div class="template-icon">📜</div>
+                    <div class="template-info">
+                        <div class="template-name">Service Agreement</div>
+                        <div class="template-desc">Professional service contract</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <svg class="toast-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" />
+        </svg>
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="help-modal hidden">
+        <div class="help-modal-content">
+            <div class="help-modal-header">
+                <h2>📘 Help & User Guide</h2>
+                <button id="closeHelp" class="close-btn" aria-label="Close help">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+            <div class="help-tabs">
+                <button class="help-tab active" data-tab="quickstart">🚀 Quick Start</button>
+                <button class="help-tab" data-tab="syntax">📝 Markdown Syntax</button>
+                <button class="help-tab" data-tab="templates">📑 Templates</button>
+                <button class="help-tab" data-tab="export">💾 Export</button>
+            </div>
+            <div class="help-content">
+                <div id="quickstart" class="help-tab-content active"></div>
+                <div id="syntax" class="help-tab-content"></div>
+                <div id="templates" class="help-tab-content"></div>
+                <div id="export" class="help-tab-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Script -->
+    <script src="main.js"></script>
+</body>
+
+</html>

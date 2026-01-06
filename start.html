@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Start - Markdown Editor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 800px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .feature {
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .feature h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .feature p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-top: 2rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .tech-stack {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .tech-stack h2 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .badges {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #e9ecef;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .instructions {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+        }
+
+        .instructions h3 {
+            color: #856404;
+            margin-bottom: 0.5rem;
+        }
+
+        .instructions ol {
+            margin-left: 1.5rem;
+            color: #856404;
+        }
+
+        .instructions li {
+            margin: 0.5rem 0;
+        }
+
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            color: #155724;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎉 Welcome to Markdown Editor!</h1>
+        <p class="subtitle">A production-ready, real-time Markdown editor with live HTML preview</p>
+
+        <div class="instructions">
+            <h3>🚀 Quick Start</h3>
+            <ol>
+                <li>Open <strong>index.html</strong> in your web browser</li>
+                <li>Start typing Markdown in the left pane</li>
+                <li>See instant preview in the right pane</li>
+                <li>Your work auto-saves every second!</li>
+            </ol>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature">
+                <h3>⚡ Real-time</h3>
+                <p>Zero-latency preview updates as you type</p>
+            </div>
+
+            <div class="feature">
+                <h3>💾 Auto-save</h3>
+                <p>Never lose your work with automatic saving</p>
+            </div>
+
+            <div class="feature">
+                <h3>🔒 Secure</h3>
+                <p>XSS protection with DOMPurify sanitization</p>
+            </div>
+
+            <div class="feature">
+                <h3>🎨 Beautiful</h3>
+                <p>Dark/light themes with smooth animations</p>
+            </div>
+
+            <div class="feature">
+                <h3>📥 Export</h3>
+                <p>Download as .md or .html files</p>
+            </div>
+
+            <div class="feature">
+                <h3>🎯 Syntax</h3>
+                <p>Code highlighting for 190+ languages</p>
+            </div>
+        </div>
+
+        <div class="success">
+            <strong>✅ Ready to use!</strong> No installation, no build process, no dependencies. Just open and start
+            writing.
+        </div>
+
+        <a href="index.html" class="cta-button">Open Markdown Editor →</a>
+
+        <div class="tech-stack">
+            <h2>🛠️ Technology Stack</h2>
+            <div class="badges">
+                <span class="badge">Vanilla JavaScript</span>
+                <span class="badge">marked.js v11.1.1</span>
+                <span class="badge">DOMPurify v3.0.8</span>
+                <span class="badge">highlight.js v11.9.0</span>
+                <span class="badge">No Frameworks</span>
+                <span class="badge">No Build Tools</span>
+            </div>
+        </div>
+
+        <div class="tech-stack">
+            <h2>📚 Documentation</h2>
+            <div class="badges">
+                <a href="README.md" class="badge" style="text-decoration: none; color: #495057;">README.md</a>
+                <a href="TEST_CHECKLIST.md" class="badge" style="text-decoration: none; color: #495057;">Test
+                    Checklist</a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
